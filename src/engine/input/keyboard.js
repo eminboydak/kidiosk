@@ -1,6 +1,8 @@
-// Keyboard source: arrows/WASD move the soft cursor, space/enter = primary action.
-// In kiosk mode the only "system" keys that ever matter live in the parent layer,
-// never here — a toddler mashing keys must never leave the game.
+// Keyboard source: arrows/WASD move the soft cursor; EVERY other key pops.
+// A toddler mashes letters, numbers, arrows — all of it must answer with a
+// pop. Only modifier chords and M (music toggle) are excluded.
+// In kiosk mode the only "system" keys that ever matter live in the parent
+// layer, never here — a toddler mashing keys must never leave the game.
 
 const MOVE_KEYS = {
   ArrowLeft: [-1, 0],
@@ -13,8 +15,6 @@ const MOVE_KEYS = {
   KeyS: [0, 1],
 };
 
-const ACTION_KEYS = new Set(["Space", "Enter", "KeyZ", "KeyJ"]);
-
 export class KeyboardSource {
   constructor(target) {
     this.move = [0, 0];
@@ -26,18 +26,24 @@ export class KeyboardSource {
         e.preventDefault();
         return;
       }
-      if (e.code in MOVE_KEYS) {
-        e.preventDefault();
-        this._held.add(e.code);
-        this._recalc();
-      } else if (ACTION_KEYS.has(e.code)) {
-        e.preventDefault();
-        // Repeats allowed on purpose: holding a key should feel alive.
-        this._onAction?.();
-      } else if (e.code === "KeyM") {
+      // Never let any key leave the page (F5, Tab, Escape, Backspace...).
+      e.preventDefault();
+
+      if (e.code === "KeyM") {
         // Parent affordance: M mutes/unmusics. Harmless if the child finds it.
         if (!e.repeat) this._onMusicToggle?.();
+        this._onActivity?.();
+        return;
       }
+
+      if (e.code in MOVE_KEYS) {
+        this._held.add(e.code);
+        this._recalc();
+      }
+
+      // Every key — arrows included — pops something. Repeats allowed on
+      // purpose: holding a key should feel alive.
+      this._onAction?.();
       // Any key at all counts as "activity" for the idle/attract layer.
       this._onActivity?.();
     });

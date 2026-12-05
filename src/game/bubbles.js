@@ -55,7 +55,12 @@ export class BubbleScene {
     this._spawnCooldown -= dt;
     if (this.bubbles.length < targetCount() && this._spawnCooldown <= 0) {
       this.bubbles.push(this._spawn());
-      this._spawnCooldown = 0.3;
+      this._spawnCooldown = 0.1; // fast enough that mashing never empties the screen
+    }
+    // Empty screen (mash faster than the respawn) → refill instantly, so
+    // the next keypress always has something to pop.
+    if (this.bubbles.length === 0) {
+      this.bubbles.push(this._spawn(true));
     }
   }
 
@@ -69,7 +74,7 @@ export class BubbleScene {
       }
     }
     // Keyboard/gamepad assist: the soft cursor is less precise than a finger,
-    // so snap to the nearest bubble within a generous radius.
+    // so ALWAYS pop the nearest bubble — mashing a key must never feel dead.
     if (source === "keyboard" || source === "gamepad") {
       let best = -1;
       let bestDist = Infinity;
@@ -81,7 +86,7 @@ export class BubbleScene {
           best = i;
         }
       }
-      if (best >= 0 && bestDist < 260) {
+      if (best >= 0) {
         this._pop(best, this.bubbles[best]);
         return;
       }
@@ -94,6 +99,9 @@ export class BubbleScene {
     this.bubbles.splice(index, 1);
     this.fx.burst(b.x, b.y, b.color, 18);
     this.audio.pop(b.colorIndex);
+    // Guarantee: popping the last bubble respawns synchronously, so two
+    // actions in the same frame both find something to pop.
+    if (this.bubbles.length === 0) this.bubbles.push(this._spawn(true));
   }
 
   render(ctx) {

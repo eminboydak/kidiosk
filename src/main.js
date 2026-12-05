@@ -19,7 +19,9 @@ window.addEventListener("resize", resize);
 resize();
 
 const audio = new AudioEngine();
-const input = new InputHub(canvas);
+// Listeners live on window: key events land on the focused element (body)
+// and would never reach a canvas-targeted listener.
+const input = new InputHub(window);
 const scenes = new SceneManager();
 
 scenes.register("bubbles", new BubbleScene(audio));
@@ -78,3 +80,6 @@ requestAnimationFrame(frame);
 // Kiosk hardening at the web layer: block drag-out and zoom gestures.
 document.addEventListener("dragstart", (e) => e.preventDefault());
 document.addEventListener("gesturestart", (e) => e.preventDefault());
+
+// Debug/testing handle — read-only introspection, used by the dev tests.
+window.__kidiosk = { input, scenes, audio };
