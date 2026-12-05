@@ -7,9 +7,11 @@ export class PointerSource {
     this.down = false;
     this._onAction = null;
     this._onActivity = null;
+    this._onMove = null;
 
     target.addEventListener("pointermove", (e) => {
       this.position = { x: e.clientX, y: e.clientY };
+      this._onMove?.(this.position);
       this._onActivity?.();
     });
 
@@ -31,6 +33,10 @@ export class PointerSource {
 
   onAction(fn) {
     this._onAction = fn;
+  }
+
+  onMove(fn) {
+    this._onMove = fn;
   }
 
   onActivity(fn) {

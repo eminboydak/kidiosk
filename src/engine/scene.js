@@ -40,7 +40,7 @@ export class SceneManager {
     this.current?.render(ctx);
   }
 
-  action(at) {
-    this.current?.action?.(at);
+  action(at, source) {
+    this.current?.action?.(at, source);
   }
 }

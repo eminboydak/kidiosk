@@ -32,7 +32,11 @@ export class KeyboardSource {
         this._recalc();
       } else if (ACTION_KEYS.has(e.code)) {
         e.preventDefault();
-        if (!e.repeat) this._onAction?.();
+        // Repeats allowed on purpose: holding a key should feel alive.
+        this._onAction?.();
+      } else if (e.code === "KeyM") {
+        // Parent affordance: M mutes/unmusics. Harmless if the child finds it.
+        if (!e.repeat) this._onMusicToggle?.();
       }
       // Any key at all counts as "activity" for the idle/attract layer.
       this._onActivity?.();
@@ -65,5 +69,9 @@ export class KeyboardSource {
 
   onActivity(fn) {
     this._onActivity = fn;
+  }
+
+  onMusicToggle(fn) {
+    this._onMusicToggle = fn;
   }
 }

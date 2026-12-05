@@ -28,31 +28,38 @@ export class InputHub {
     this._actionHandlers = [];
     this._activityHandlers = [];
 
-    const fireAction = (pos) => {
+    const fireAction = (pos, source) => {
       const at = pos ?? { x: this.cursor.x, y: this.cursor.y };
-      for (const fn of this._actionHandlers) fn(at);
+      for (const fn of this._actionHandlers) fn(at, source);
     };
     const fireActivity = () => {
       for (const fn of this._activityHandlers) fn();
     };
 
-    this.keyboard.onAction(fireAction);
+    this.keyboard.onAction((pos) => fireAction(pos, "keyboard"));
     this.keyboard.onActivity(() => {
       this.lastSource = "keyboard";
       fireActivity();
     });
+    this.keyboard.onMusicToggle(() => {
+      this._musicToggle?.();
+    });
 
+    // Pointer moves the shared cursor too — one cursor for every device.
+    this.pointer.onMove((pos) => {
+      this.cursor = { ...pos };
+    });
     this.pointer.onAction((pos) => {
       this.cursor = { ...pos };
       this.lastSource = "pointer";
-      fireAction(pos);
+      fireAction(pos, "pointer");
     });
     this.pointer.onActivity(() => {
       this.lastSource = "pointer";
       fireActivity();
     });
 
-    this.gamepad.onAction(fireAction);
+    this.gamepad.onAction((pos) => fireAction(pos, "gamepad"));
     this.gamepad.onActivity(() => {
       this.lastSource = "gamepad";
       fireActivity();
@@ -76,9 +83,9 @@ export class InputHub {
     }
   }
 
-  /** True while the soft cursor should be drawn (i.e. not raw-pointer mode). */
+  /** The soft cursor is always drawn — it IS the pointer, for every device. */
   get softCursorVisible() {
-    return this.lastSource !== "pointer";
+    return true;
   }
 
   onAction(fn) {
@@ -87,6 +94,10 @@ export class InputHub {
 
   onActivity(fn) {
     this._activityHandlers.push(fn);
+  }
+
+  onMusicToggle(fn) {
+    this._musicToggle = fn;
   }
 }
 

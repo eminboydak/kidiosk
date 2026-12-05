@@ -26,9 +26,16 @@ scenes.register("bubbles", new BubbleScene(audio));
 
 // One action stream → audio unlock + scene.
 // Unlock must ride the first gesture (browser autoplay policy).
-input.onAction((at) => {
+input.onAction((at, source) => {
   audio.unlock();
-  scenes.action(at);
+  if (!audio.musicOn) audio.startMusic();
+  scenes.action(at, source);
+});
+
+// Parent affordance: M toggles the background music.
+input.onMusicToggle(() => {
+  audio.unlock();
+  audio.toggleMusic();
 });
 
 // Boot straight into the first scene.
@@ -46,17 +53,21 @@ function frame(now) {
   ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
   scenes.render(ctx);
 
-  // Soft cursor for keyboard/gamepad mode.
+  // Soft cursor — always visible, for every device. Outer glow ring makes
+  // it findable against any color a scene uses.
   if (input.softCursorVisible) {
     const { x, y } = input.cursor;
-    ctx.strokeStyle = "rgba(255,255,255,0.9)";
+    const pulse = 1 + Math.sin(now / 200) * 0.15;
+    ctx.beginPath();
+    ctx.arc(x, y, 22 * pulse, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(255,255,255,0.12)";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,0.95)";
     ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.arc(x, y, 18, 0, Math.PI * 2);
     ctx.stroke();
-    ctx.fillStyle = "rgba(255,255,255,0.9)";
+    ctx.fillStyle = "rgba(255,255,255,0.95)";
     ctx.beginPath();
-    ctx.arc(x, y, 4, 0, Math.PI * 2);
+    ctx.arc(x, y, 5, 0, Math.PI * 2);
     ctx.fill();
   }
 

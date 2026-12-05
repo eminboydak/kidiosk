@@ -59,19 +59,41 @@ export class BubbleScene {
     }
   }
 
-  action(at) {
+  action(at, source = "pointer") {
     // Pop the topmost bubble containing the point (last drawn wins).
     for (let i = this.bubbles.length - 1; i >= 0; i--) {
       const b = this.bubbles[i];
       if (Math.hypot(at.x - b.x, at.y - b.y) <= b.r * 1.05) {
-        this.bubbles.splice(i, 1);
-        this.fx.burst(b.x, b.y, b.color, 18);
-        this.audio.pop(b.colorIndex);
+        this._pop(i, b);
+        return;
+      }
+    }
+    // Keyboard/gamepad assist: the soft cursor is less precise than a finger,
+    // so snap to the nearest bubble within a generous radius.
+    if (source === "keyboard" || source === "gamepad") {
+      let best = -1;
+      let bestDist = Infinity;
+      for (let i = 0; i < this.bubbles.length; i++) {
+        const b = this.bubbles[i];
+        const d = Math.hypot(at.x - b.x, at.y - b.y) - b.r;
+        if (d < bestDist) {
+          bestDist = d;
+          best = i;
+        }
+      }
+      if (best >= 0 && bestDist < 260) {
+        this._pop(best, this.bubbles[best]);
         return;
       }
     }
     // Missed everything: tiny sparkle at the point so taps still feel answered.
     this.fx.burst(at.x, at.y, "#ffffff", 5);
+  }
+
+  _pop(index, b) {
+    this.bubbles.splice(index, 1);
+    this.fx.burst(b.x, b.y, b.color, 18);
+    this.audio.pop(b.colorIndex);
   }
 
   render(ctx) {
