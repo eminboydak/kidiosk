@@ -72,7 +72,7 @@ sudo install -Dm755 src-tauri/target/release/kidiosk "$KID_BIN"
 sudo tee /usr/local/bin/kidiosk-launch >/dev/null <<'LAUNCH'
 #!/bin/sh
 # kidiosk kiosk loop: restart on crash, never exit. Shutdown is SSH-only:
-#   ssh emin@emin-abaddon 'systemctl poweroff'
+#   ssh emin@<your-host> 'systemctl poweroff'
 while true; do
   /opt/kidiosk/kidiosk
   logger -t kidiosk "exited unexpectedly, restarting in 1s"
@@ -172,8 +172,8 @@ cat <<DONE
  After reboot:
    • machine boots into ${KID_USER} → sway → kidiosk (fullscreen)
    • your login: greetd screen → tuigreet → password → startx → i3
-   • power off:  ssh emin@emin-abaddon 'systemctl poweroff'
-   • rescue:     ssh emin@emin-abaddon
+   • power off:  ssh emin@<your-host> 'systemctl poweroff'
+   • rescue:     ssh emin@<your-host>
 
  Not covered (do manually if wanted):
    • VT switching (Ctrl+Alt+F*) is still kernel-level. To disable:
