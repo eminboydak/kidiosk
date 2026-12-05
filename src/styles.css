@@ -1,0 +1,33 @@
+/* kidiosk — fullscreen kiosk game shell.
+   Everything is the canvas; the page itself must never scroll or select. */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #0b1020;
+  /* A toddler will mash everything: no selection, no context menu, no gestures. */
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  overscroll-behavior: none;
+  cursor: none; /* we draw our own soft cursor for keyboard/gamepad mode */
+}
+
+#game {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* In pointer mode the native cursor reappears (input layer toggles this). */
+body.pointer-mode {
+  cursor: default;
+}
