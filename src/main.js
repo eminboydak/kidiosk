@@ -5,12 +5,16 @@ import { InputHub } from "./engine/input/index.js";
 import { AudioEngine } from "./engine/audio.js";
 import { SceneManager } from "./engine/scene.js";
 import { BubbleScene } from "./game/bubbles.js";
+import "./engine/pwa.js";
+import "./engine/reload.js";
 
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
 
 function resize() {
-  const dpr = window.devicePixelRatio || 1;
+  // Cap at 2x: beyond that the extra pixels cost fill rate but are invisible
+  // on a toddler-held tablet.
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
   canvas.width = window.innerWidth * dpr;
   canvas.height = window.innerHeight * dpr;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -80,6 +84,12 @@ requestAnimationFrame(frame);
 // Kiosk hardening at the web layer: block drag-out and zoom gestures.
 document.addEventListener("dragstart", (e) => e.preventDefault());
 document.addEventListener("gesturestart", (e) => e.preventDefault());
+
+// iOS suspends audio when the app is backgrounded (common in standalone
+// home-screen mode); re-arm it when the app comes back.
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) audio.resume();
+});
 
 // Debug/testing handle — read-only introspection, used by the dev tests.
 window.__kidiosk = { input, scenes, audio };

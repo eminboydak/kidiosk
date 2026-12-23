@@ -4,8 +4,10 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "serve": "node scripts/serve.mjs",
+    "dev:tauri": "tauri dev",
     "tauri": "tauri",
-    "dev": "tauri dev",
     "build": "tauri build"
   },
   "devDependencies": {
