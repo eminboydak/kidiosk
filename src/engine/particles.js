@@ -7,6 +7,7 @@ export class ParticleSystem {
 
   /** Explode `count` colored dots outward from (x, y). */
   burst(x, y, color, count = 14) {
+    if (this.particles.length > 400) return; // mash-proof cap
     for (let i = 0; i < count; i++) {
       const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
       const speed = 120 + Math.random() * 260;
@@ -24,14 +25,17 @@ export class ParticleSystem {
   }
 
   update(dt) {
+    // In-place compaction: no per-frame array garbage.
+    let kept = 0;
     for (const p of this.particles) {
       p.x += p.vx * dt;
       p.y += p.vy * dt;
       p.vx *= 0.92; // drag
       p.vy *= 0.92;
       p.life -= p.decay * dt;
+      if (p.life > 0) this.particles[kept++] = p;
     }
-    this.particles = this.particles.filter((p) => p.life > 0);
+    this.particles.length = kept;
   }
 
   render(ctx) {
