@@ -63,6 +63,7 @@ set iPad Auto-Lock to Never.
 The service worker (offline cache) needs a secure context, so over plain LAN
 HTTP the iPad runs as a home-screen app without offline caching; on
 `localhost`, HTTPS or inside the Tauri shell the PWA is fully installable.
+Details: [docs/web-pwa.md](docs/web-pwa.md).
 
 The Tauri kiosk shell is still there, one command away:
 
