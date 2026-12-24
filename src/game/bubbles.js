@@ -49,10 +49,12 @@ export class BubbleScene {
     this._spawnCooldown = 0;
     this._bg = null; // cached background gradient
     this._bgKey = "";
+    this.layer = document.getElementById("fx"); // emoji surprises (DOM layer)
   }
 
   enter() {
     this.bubbles = [];
+    for (const s of this.surprises) s.el.remove();
     this.surprises = [];
     const count = targetCount();
     for (let i = 0; i < count; i++) this.bubbles.push(this._spawn(true));
@@ -85,7 +87,10 @@ export class BubbleScene {
     // Surprises move and fade after their moment: animals float up, cars drive.
     let kept = 0;
     for (const s of this.surprises) {
-      if (this.time - s.born >= SURPRISE_LIFE) continue;
+      if (this.time - s.born >= SURPRISE_LIFE) {
+        s.el.remove();
+        continue;
+      }
       s.y -= s.rise * dt;
       s.x += s.drift * dt;
       this.surprises[kept++] = s;
@@ -148,17 +153,24 @@ export class BubbleScene {
     if (Math.random() < SURPRISE_CHANCE) {
       const emoji = SURPRISES[(Math.random() * SURPRISES.length) | 0];
       const isCar = CARS.has(emoji);
+      const el = document.createElement("div");
+      el.className = "emoji";
+      el.textContent = emoji;
+      el.style.fontSize = `${Math.min(b.r * 1.7, 180)}px`;
+      this.layer.appendChild(el);
       this.surprises.push({
         emoji,
+        el,
         x: b.x,
         y: b.y,
-        size: Math.min(b.r * 1.7, 180),
         rise: isCar ? 0 : 40, // animals float up, cars drive across
         drift: isCar ? rand(140, 220) * (Math.random() < 0.5 ? -1 : 1) : rand(-25, 25),
         born: this.time,
       });
       if (isCar) this.audio.engine();
-      if (this.surprises.length > 6) this.surprises.shift(); // mash-proof cap
+      if (this.surprises.length > 6) {
+        this.surprises.shift().el.remove(); // mash-proof cap
+      }
     }
     // Guarantee: popping the last bubble respawns synchronously, so two
     // actions in the same frame both find something to pop.
@@ -188,20 +200,14 @@ export class BubbleScene {
       ctx.drawImage(sprite, b.x - size / 2, b.y - size / 2, size, size);
     }
 
-    // Surprises: pop in, wobble, fade.
+    // Surprises: pop in, wobble, fade. DOM transforms, not canvas text.
     for (const s of this.surprises) {
       const t = (this.time - s.born) / SURPRISE_LIFE; // 0 → 1
       const scale = t < 0.2 ? 0.3 + 4.5 * t : 1.2 - 0.2 * ((t - 0.2) / 0.8);
       const alpha = t > 0.65 ? 1 - (t - 0.65) / 0.35 : 1;
-      ctx.save();
-      ctx.globalAlpha = Math.max(alpha, 0);
-      ctx.translate(s.x, s.y);
-      ctx.rotate(Math.sin((this.time - s.born) * 3) * 0.08);
-      ctx.font = `${s.size * scale}px "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(s.emoji, 0, 0);
-      ctx.restore();
+      const rot = Math.sin((this.time - s.born) * 3) * 0.08;
+      s.el.style.opacity = Math.max(alpha, 0);
+      s.el.style.transform = `translate3d(${s.x}px, ${s.y}px, 0) translate(-50%, -50%) rotate(${rot}rad) scale(${scale})`;
     }
 
     this.fx.render(ctx);

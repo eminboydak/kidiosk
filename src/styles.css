@@ -33,3 +33,22 @@ body {
 body.pointer-mode {
   cursor: default;
 }
+
+/* Emoji surprises live in the DOM, not on the canvas: iOS Safari draws
+   canvas emoji as monochrome fallback glyphs, while DOM text is always the
+   full-color system emoji. */
+#fx {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+#fx .emoji {
+  position: absolute;
+  left: 0;
+  top: 0;
+  line-height: 1;
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  will-change: transform, opacity;
+}
