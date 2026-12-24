@@ -29,6 +29,9 @@ export class KeyboardSource {
       // Never let any key leave the page (F5, Tab, Escape, Backspace...).
       e.preventDefault();
 
+      // Echo the physical key so the on-screen keyboard can light it up.
+      this._onKey?.(e.code);
+
       if (e.code === "KeyM") {
         // Parent affordance: M mutes/unmusics. Harmless if the child finds it.
         if (!e.repeat) this._onMusicToggle?.();
@@ -79,5 +82,10 @@ export class KeyboardSource {
 
   onMusicToggle(fn) {
     this._onMusicToggle = fn;
+  }
+
+  /** Fired for every physical keydown, with the KeyboardEvent code. */
+  onKey(fn) {
+    this._onKey = fn;
   }
 }

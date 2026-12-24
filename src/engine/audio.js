@@ -54,10 +54,10 @@ export class AudioEngine {
   }
 
   /** Play a slice of a decoded sample with a soft envelope. False if not loaded yet. */
-  _playSample(name, { offset = 0, duration = 0.6, rate = 1, volume = 0.3 } = {}) {
+  _playSample(name, { offset = 0, duration = 0.6, rate = 1, volume = 0.3, delay = 0 } = {}) {
     const buffer = this._samples[name];
     if (!buffer || !this.ready) return false;
-    const t = this.ctx.currentTime;
+    const t = this.ctx.currentTime + delay;
     const src = this.ctx.createBufferSource();
     src.buffer = buffer;
     src.playbackRate.value = rate;
@@ -108,16 +108,28 @@ export class AudioEngine {
     osc.stop(t + 0.3);
   }
 
-  /** Car horn: the real recording when loaded, dual-tone synth otherwise. */
+  /** Car horn: sometimes one blast, sometimes a little düt-düt or düt-düt-düt. */
   honk() {
     if (!this.ready) return;
     const now = performance.now();
-    if (now - (this._lastHonkAt ?? 0) < 500) return; // no horn pile-ups while mashing
+    if (now - (this._lastHonkAt ?? 0) < 600) return; // no horn pile-ups while mashing
     this._lastHonkAt = now;
 
-    if (this._playSample("horn", { duration: 0.9, rate: 1.05, volume: 0.35 })) return;
+    // 60% one blast, 25% two, 15% three — the horn answers in short phrases.
+    const roll = Math.random();
+    const blasts = roll < 0.6 ? 1 : roll < 0.85 ? 2 : 3;
+    for (let i = 0; i < blasts; i++) {
+      const delay = i * 0.3;
+      const rate = 1.05 + (Math.random() - 0.5) * 0.12; // tiny pitch variation per blast
+      const duration = blasts === 1 ? 0.9 : 0.26;
+      if (this._playSample("horn", { duration, rate, volume: 0.35, delay })) continue;
+      this._honkSynth(delay);
+    }
+  }
 
-    const t = this.ctx.currentTime;
+  /** Dual-tone synth horn (fallback when the recording is not loaded yet). */
+  _honkSynth(delay = 0) {
+    const t = this.ctx.currentTime + delay;
     // A real horn is two horns sounding together (a major third apart),
     // harmonic-rich and slightly nasal: saws through a lowpass, twice.
     for (const offset of [0, 0.19]) {

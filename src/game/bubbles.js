@@ -62,9 +62,11 @@ export class BubbleScene {
 
   _spawn(initial = false) {
     const r = rand(55, 110); // big targets for tiny hands
+    // Keep bubbles in the visible area above the on-screen keyboard.
+    const floor = Math.max(r * 2 + 10, window.innerHeight - bottomInset());
     return {
       x: rand(r, window.innerWidth - r),
-      y: initial ? rand(r, window.innerHeight - r) : window.innerHeight + r,
+      y: initial ? rand(r, floor - r) : floor + r,
       r,
       vy: -rand(45, 90), // drift upward
       wobblePhase: rand(0, Math.PI * 2),
@@ -216,8 +218,13 @@ export class BubbleScene {
 
 function targetCount() {
   // Density scales with screen area so phones and the ThinkPad both feel right.
-  const area = window.innerWidth * window.innerHeight;
+  const area = window.innerWidth * Math.max(1, window.innerHeight - bottomInset());
   return Math.max(5, Math.min(12, Math.round(area / 140000)));
+}
+
+function bottomInset() {
+  const kb = document.getElementById("keyboard");
+  return kb ? kb.offsetHeight : 0;
 }
 
 function rand(min, max) {

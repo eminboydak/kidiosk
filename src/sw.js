@@ -7,7 +7,7 @@
 //
 // Bump CACHE whenever the precache list changes; old caches die on activate.
 
-const CACHE = "kidiosk-v1";
+const CACHE = "kidiosk-v2";
 
 const PRECACHE = [
   "./",
@@ -16,6 +16,7 @@ const PRECACHE = [
   "styles.css",
   "main.js",
   "engine/audio.js",
+  "engine/keyboard-ui.js",
   "engine/particles.js",
   "engine/pwa.js",
   "engine/reload.js",

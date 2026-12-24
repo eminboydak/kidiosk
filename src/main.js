@@ -5,6 +5,7 @@ import { InputHub } from "./engine/input/index.js";
 import { AudioEngine } from "./engine/audio.js";
 import { SceneManager } from "./engine/scene.js";
 import { BubbleScene } from "./game/bubbles.js";
+import { OnScreenKeyboard } from "./engine/keyboard-ui.js";
 import "./engine/pwa.js";
 import "./engine/reload.js";
 
@@ -32,11 +33,19 @@ scenes.register("bubbles", new BubbleScene(audio));
 
 // One action stream → audio unlock + scene.
 // Unlock must ride the first gesture (browser autoplay policy).
-input.onAction((at, source) => {
+function fireAction(at, source) {
   audio.unlock();
   if (!audio.musicOn) audio.startMusic();
   scenes.action(at, source);
+}
+input.onAction(fireAction);
+
+// On-screen keyboard: touching a key pops a bubble; a physical keypress lights
+// up its on-screen twin (keyboard handling itself stays in the input hub).
+const keyboard = new OnScreenKeyboard(document.getElementById("keyboard"), {
+  onPress: () => fireAction({ ...input.cursor }, "keyboard"),
 });
+input.onKey((code) => keyboard.flash(code));
 
 // Parent affordance: M toggles the background music.
 input.onMusicToggle(() => {

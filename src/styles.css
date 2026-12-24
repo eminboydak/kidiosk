@@ -52,3 +52,62 @@ body.pointer-mode {
   font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
   will-change: transform, opacity;
 }
+
+/* On-screen keyboard along the bottom. Rows are transparent to touches so a
+   finger on the gaps still pops a bubble behind them; keys catch their own. */
+#keyboard {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 14px 10px calc(12px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: min(1.4vh, 9px);
+  pointer-events: none;
+  background: linear-gradient(to top, rgba(11, 16, 32, 0.88), rgba(11, 16, 32, 0));
+}
+
+.kb-row {
+  display: flex;
+  justify-content: center;
+  gap: min(1.1vw, 9px);
+  pointer-events: none;
+}
+
+.kb-key {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(30px, 7vw, 82px);
+  height: clamp(32px, 5.6vh, 82px);
+  border-radius: 12px;
+  background: rgba(31, 41, 72, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.45);
+  color: rgba(255, 255, 255, 0.62);
+  font: 600 clamp(13px, 2.3vh, 28px) / 1 system-ui, -apple-system, sans-serif;
+  text-transform: uppercase;
+  transition:
+    transform 60ms ease,
+    box-shadow 60ms ease,
+    background-color 90ms ease,
+    color 90ms ease;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: none;
+  user-select: none;
+}
+
+.kb-key.kb-active {
+  background: var(--flash, #ffffff);
+  color: #0b1020;
+  transform: translateY(3px) scale(0.93);
+  box-shadow:
+    0 0 20px var(--flash, #ffffff),
+    0 1px 0 rgba(0, 0, 0, 0.4);
+}
+
+.kb-space {
+  width: clamp(120px, 42vw, 420px);
+}

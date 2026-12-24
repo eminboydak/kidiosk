@@ -27,6 +27,7 @@ export class InputHub {
 
     this._actionHandlers = [];
     this._activityHandlers = [];
+    this._keyHandlers = [];
 
     const fireAction = (pos, source) => {
       const at = pos ?? { x: this.cursor.x, y: this.cursor.y };
@@ -43,6 +44,9 @@ export class InputHub {
     });
     this.keyboard.onMusicToggle(() => {
       this._musicToggle?.();
+    });
+    this.keyboard.onKey((code) => {
+      for (const fn of this._keyHandlers) fn(code);
     });
 
     // Pointer moves the shared cursor too — one cursor for every device.
@@ -98,6 +102,11 @@ export class InputHub {
 
   onMusicToggle(fn) {
     this._musicToggle = fn;
+  }
+
+  /** Every physical keydown, by KeyboardEvent code (for visual echo). */
+  onKey(fn) {
+    this._keyHandlers.push(fn);
   }
 }
 
