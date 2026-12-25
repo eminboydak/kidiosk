@@ -50,14 +50,34 @@ export class BubbleScene {
     this._bg = null; // cached background gradient
     this._bgKey = "";
     this.layer = document.getElementById("fx"); // emoji surprises (DOM layer)
+    this.car = null; // ambient car cruising above the keyboard
   }
 
   enter() {
     this.bubbles = [];
     for (const s of this.surprises) s.el.remove();
     this.surprises = [];
+    this._spawnCar();
     const count = targetCount();
     for (let i = 0; i < count; i++) this.bubbles.push(this._spawn(true));
+  }
+
+  _spawnCar() {
+    if (this.car) this.car.el.remove();
+    const size = Math.round(Math.min(160, Math.max(70, Math.min(window.innerWidth, window.innerHeight) * 0.16)));
+    const el = document.createElement("div");
+    el.className = "emoji ambient-car";
+    el.textContent = "🚗";
+    el.style.fontSize = `${size}px`;
+    this.layer.appendChild(el);
+    this.car = {
+      el,
+      size,
+      x: rand(size, window.innerWidth - size),
+      y: window.innerHeight - bottomInset(),
+      dir: Math.random() < 0.5 ? -1 : 1,
+      speed: rand(90, 150),
+    };
   }
 
   _spawn(initial = false) {
@@ -68,7 +88,7 @@ export class BubbleScene {
       x: rand(r, window.innerWidth - r),
       y: initial ? rand(r, floor - r) : floor + r,
       r,
-      vy: -rand(45, 90), // drift upward
+      vy: -rand(70, 130), // drift upward
       wobblePhase: rand(0, Math.PI * 2),
       wobbleSpeed: rand(0.6, 1.4),
       color: COLORS[(Math.random() * COLORS.length) | 0],
@@ -84,6 +104,23 @@ export class BubbleScene {
     for (const b of this.bubbles) {
       b.y += b.vy * dt;
       b.x += Math.sin(this.time * b.wobbleSpeed + b.wobblePhase) * 30 * dt;
+    }
+
+    // Ambient car: drives above the keyboard, turns around at the edges.
+    if (this.car) {
+      const c = this.car;
+      c.x += c.dir * c.speed * dt;
+      const margin = c.size * 0.55;
+      if (c.x < margin) {
+        c.x = margin;
+        c.dir = 1;
+        if (Math.random() < 0.4) this.audio.honk();
+      } else if (c.x > window.innerWidth - margin) {
+        c.x = window.innerWidth - margin;
+        c.dir = -1;
+        if (Math.random() < 0.4) this.audio.honk();
+      }
+      c.y = window.innerHeight - bottomInset() - 8;
     }
 
     // Surprises move and fade after their moment: animals float up, cars drive.
@@ -200,6 +237,14 @@ export class BubbleScene {
       const sprite = bubbleSprite(b.color);
       const size = (b.r / SPRITE_R) * sprite.width;
       ctx.drawImage(sprite, b.x - size / 2, b.y - size / 2, size, size);
+    }
+
+    // Ambient car: sits on the keyboard's top edge, flips to face its heading.
+    if (this.car) {
+      const c = this.car;
+      const bump = Math.sin(this.time * 7) * 2; // tiny drive bump
+      const flip = c.dir === 1 ? -1 : 1; // 🚗 faces left natively
+      c.el.style.transform = `translate3d(${c.x}px, ${c.y + bump}px, 0) translate(-50%, -92%) scaleX(${flip})`;
     }
 
     // Surprises: pop in, wobble, fade. DOM transforms, not canvas text.
