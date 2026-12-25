@@ -38,7 +38,7 @@ similar) instead of plain LAN HTTP.
 ## Live reload
 
 The page polls `/__version` every 2 s; when the served files change it reloads
-after a 3 s quiet moment. Manual reload: hold the top-left corner for 1.5 s.
+after a 3 s quiet moment. Manual reload: hold the bottom-left corner for 1.5 s.
 
 ## Performance notes
 

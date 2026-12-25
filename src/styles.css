@@ -147,9 +147,9 @@ body.pointer-mode {
    the toddler can never pause it, skip it or leave the game. */
 #corner-video {
   position: fixed;
-  top: calc(78px + env(safe-area-inset-top));
-  right: 14px;
-  width: clamp(150px, 22vw, 260px);
+  top: calc(12px + env(safe-area-inset-top));
+  left: 14px;
+  width: clamp(200px, 28vw, 340px);
   aspect-ratio: 16 / 9;
   border-radius: 14px;
   overflow: hidden;
