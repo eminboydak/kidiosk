@@ -62,9 +62,19 @@ export class BubbleScene {
     for (let i = 0; i < count; i++) this.bubbles.push(this._spawn(true));
   }
 
+  exit() {
+    for (const s of this.surprises) s.el.remove();
+    this.surprises = [];
+    this.car?.el.remove();
+    this.car = null;
+    this.fx.particles.length = 0;
+  }
+
   _spawnCar() {
     if (this.car) this.car.el.remove();
-    const size = Math.round(Math.min(160, Math.max(70, Math.min(window.innerWidth, window.innerHeight) * 0.16)));
+    const size = Math.round(
+      Math.min(160, Math.max(70, Math.min(window.innerWidth, window.innerHeight) * 0.16)),
+    );
     const el = document.createElement("div");
     el.className = "emoji ambient-car";
     el.textContent = "🚗";

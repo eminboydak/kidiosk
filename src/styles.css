@@ -37,14 +37,15 @@ body.pointer-mode {
 /* Emoji surprises live in the DOM, not on the canvas: iOS Safari draws
    canvas emoji as monochrome fallback glyphs, while DOM text is always the
    full-color system emoji. */
-#fx {
+#fx,
+#ui {
   position: fixed;
   inset: 0;
   overflow: hidden;
   pointer-events: none;
 }
 
-#fx .emoji {
+.emoji {
   position: absolute;
   left: 0;
   top: 0;
@@ -116,11 +117,11 @@ body.pointer-mode {
   display: none;
 }
 
-/* Corner toggle for the on-screen keyboard. */
-#kb-toggle {
+/* Corner buttons: back (left) and keyboard toggle (right). */
+#kb-toggle,
+#back {
   position: fixed;
   top: calc(12px + env(safe-area-inset-top));
-  right: 14px;
   width: 54px;
   height: 54px;
   display: flex;
@@ -138,6 +139,236 @@ body.pointer-mode {
   transition: opacity 120ms ease;
 }
 
+#kb-toggle {
+  right: 14px;
+}
+
+#back {
+  left: 14px;
+  font-size: 22px;
+}
+
 #kb-toggle.off {
   opacity: 0.5;
+}
+
+/* Home screen hides every in-game control. */
+body.home #menu {
+  display: flex;
+}
+body.home #keyboard,
+body.home #kb-toggle,
+body.home #back {
+  display: none;
+}
+
+/* ── Game picker ─────────────────────────────────────────────────────── */
+#menu {
+  position: fixed;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 3vh, 30px);
+  padding: calc(4vh + env(safe-area-inset-top)) 4vw calc(4vh + env(safe-area-inset-bottom));
+  background:
+    radial-gradient(circle at 15% 12%, rgba(77, 150, 255, 0.28), transparent 45%),
+    radial-gradient(circle at 88% 88%, rgba(199, 125, 255, 0.24), transparent 45%),
+    linear-gradient(#0b1020, #141b34);
+}
+
+.menu-title {
+  font: 800 clamp(22px, 5vmin, 48px) / 1.1 system-ui, -apple-system, sans-serif;
+  color: #ffffff;
+  letter-spacing: 0.02em;
+  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(10px, 2.4vmin, 26px);
+  width: min(94vw, 940px);
+}
+
+@media (max-aspect-ratio: 3/4) {
+  .menu-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: min(96vw, 720px);
+  }
+}
+
+.menu-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: clamp(104px, 19vh, 210px);
+  border-radius: clamp(18px, 3vmin, 32px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: linear-gradient(135deg, var(--from, #4d96ff), var(--to, #c77dff));
+  box-shadow:
+    0 8px 0 rgba(0, 0, 0, 0.35),
+    inset 0 2px 0 rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  touch-action: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 70ms ease,
+    box-shadow 70ms ease;
+}
+
+.menu-card:active {
+  transform: translateY(6px) scale(0.98);
+  box-shadow:
+    0 2px 0 rgba(0, 0, 0, 0.35),
+    inset 0 2px 0 rgba(255, 255, 255, 0.18);
+}
+
+.menu-card .icon {
+  font-size: clamp(40px, 9vmin, 100px);
+  line-height: 1;
+  pointer-events: none;
+}
+
+.menu-card .label {
+  font: 800 clamp(15px, 2.8vmin, 30px) / 1.1 system-ui, -apple-system, sans-serif;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.3);
+  pointer-events: none;
+}
+
+/* ── DOM scenes (animals / piano / peekaboo / cars) ─────────────────── */
+.game-ui {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(3vh + env(safe-area-inset-top)) 3vw
+    calc(var(--kb-inset, 0px) + 2vh + env(safe-area-inset-bottom));
+}
+
+.tile {
+  pointer-events: auto;
+  border-radius: clamp(16px, 3vmin, 32px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(31, 41, 72, 0.88);
+  box-shadow:
+    0 6px 0 rgba(0, 0, 0, 0.35),
+    inset 0 2px 0 rgba(255, 255, 255, 0.12);
+  touch-action: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 70ms ease,
+    filter 70ms ease;
+}
+
+.animals-grid,
+.peek-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: clamp(8px, 1.6vmin, 20px);
+  width: min(92vw, calc((95vh - var(--kb-inset, 0px)) * 1.45));
+  aspect-ratio: 3 / 2;
+}
+
+.animal-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  overflow: hidden;
+}
+
+.animal-card .face {
+  font-size: clamp(44px, 10vmin, 110px);
+  line-height: 1;
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  pointer-events: none;
+}
+
+.animal-card .name {
+  font: 700 clamp(12px, 2.2vmin, 26px) / 1 system-ui, -apple-system, sans-serif;
+  color: rgba(255, 255, 255, 0.8);
+  pointer-events: none;
+}
+
+.animal-card.pressed {
+  background: rgba(77, 150, 255, 0.42);
+  animation: tile-bounce 320ms ease;
+}
+
+@keyframes tile-bounce {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.12) rotate(-3deg);
+  }
+  70% {
+    transform: scale(0.96) rotate(2deg);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.piano-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: clamp(10px, 2vmin, 24px);
+  width: min(92vw, calc((95vh - var(--kb-inset, 0px)) * 1.35));
+  aspect-ratio: 4 / 3;
+}
+
+.piano-pad {
+  box-shadow:
+    inset 0 -10px 0 rgba(0, 0, 0, 0.25),
+    0 6px 0 rgba(0, 0, 0, 0.35);
+}
+
+.piano-pad.pressed {
+  transform: translateY(6px) scale(0.98);
+  filter: brightness(1.45);
+  box-shadow:
+    inset 0 -4px 0 rgba(0, 0, 0, 0.25),
+    0 2px 0 rgba(0, 0, 0, 0.35),
+    0 0 30px rgba(255, 255, 255, 0.35);
+}
+
+.peek-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 800 clamp(40px, 9vmin, 100px) / 1 "Apple Color Emoji", "Segoe UI Emoji",
+    "Noto Color Emoji", system-ui, sans-serif;
+  color: rgba(255, 255, 255, 0.55);
+  background: linear-gradient(135deg, #2a3766, #1b2444);
+  overflow: hidden;
+}
+
+.peek-card.revealed {
+  background: rgba(77, 150, 255, 0.38);
+  color: #ffffff;
+  animation: tile-pop 260ms ease;
+}
+
+@keyframes tile-pop {
+  0% {
+    transform: scale(0.6);
+  }
+  60% {
+    transform: scale(1.1);
+  }
+  100% {
+    transform: scale(1);
+  }
 }

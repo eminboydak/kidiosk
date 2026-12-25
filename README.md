@@ -75,6 +75,20 @@ Refreshing without closing the app: the page polls the server and reloads by
 itself when the files change (after a quiet moment). To force it, press and
 hold the top-left corner for 1.5 s.
 
+## Games
+
+The home screen is a card picker; every game has a back button to return to it.
+All games follow the toddler rules: one tap, big targets, immediate sound +
+animation, no timer, no score, no fail state.
+
+- **Baloncuklar** — pop soap bubbles; surprises (animals, vehicles) and an
+  ambient car that drives above the keyboard.
+- **Hayvanlar** — tap an animal: it bounces, plays a note and says its name.
+- **Piyano** — six pentatonic color pads (A S D F G H on a real keyboard).
+- **Arabalar** — a moving road; tap anywhere to send a car driving off.
+- **Yıldızlar** — twinkling night sky; tap anywhere for a burst and a ping.
+- **Saklambaç** — covered tiles; tap and a friend pops out, then hides.
+
 ## Build & install the Tauri kiosk
 
 See [docs/kiosk-arch.md](docs/kiosk-arch.md) for the full Arch setup

@@ -1,16 +1,28 @@
 // kidiosk — entry point.
-// Boot order: canvas → input hub → audio → scenes → rAF loop.
+// Boot order: canvas → input hub → audio → scenes → menu → rAF loop.
 
 import { InputHub } from "./engine/input/index.js";
 import { AudioEngine } from "./engine/audio.js";
 import { SceneManager } from "./engine/scene.js";
 import { BubbleScene } from "./game/bubbles.js";
+import { AnimalsScene } from "./game/animals.js";
+import { PianoScene } from "./game/piano.js";
+import { CarsScene } from "./game/cars.js";
+import { StarsScene } from "./game/stars.js";
+import { PeekabooScene } from "./game/peekaboo.js";
+import { Menu } from "./game/menu.js";
 import { OnScreenKeyboard } from "./engine/keyboard-ui.js";
 import "./engine/pwa.js";
 import "./engine/reload.js";
 
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
+const keyboardEl = document.getElementById("keyboard");
+
+// Expose the keyboard height to CSS so DOM scenes leave room for it.
+function syncKbInset() {
+  document.documentElement.style.setProperty("--kb-inset", `${keyboardEl.offsetHeight}px`);
+}
 
 function resize() {
   // Cap at 2x: beyond that the extra pixels cost fill rate but are invisible
@@ -19,6 +31,7 @@ function resize() {
   canvas.width = window.innerWidth * dpr;
   canvas.height = window.innerHeight * dpr;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  syncKbInset();
 }
 window.addEventListener("resize", resize);
 resize();
@@ -30,6 +43,11 @@ const input = new InputHub(window);
 const scenes = new SceneManager();
 
 scenes.register("bubbles", new BubbleScene(audio));
+scenes.register("animals", new AnimalsScene(audio));
+scenes.register("piano", new PianoScene(audio));
+scenes.register("cars", new CarsScene(audio));
+scenes.register("stars", new StarsScene(audio));
+scenes.register("peekaboo", new PeekabooScene(audio));
 
 // One action stream → audio unlock + scene.
 // Unlock must ride the first gesture (browser autoplay policy).
@@ -40,12 +58,48 @@ function fireAction(at, source) {
 }
 input.onAction(fireAction);
 
+// Home screen: cards pick a game; the back button returns to the picker.
+function goHome() {
+  scenes.clear();
+  document.body.classList.add("home");
+  syncKbInset();
+}
+
+const menu = new Menu(document.getElementById("menu"), (id) => {
+  audio.unlock();
+  if (!audio.musicOn) audio.startMusic();
+  document.body.classList.remove("home");
+  scenes.switch(id);
+  syncKbInset();
+});
+
+document.getElementById("back").addEventListener("pointerdown", (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  goHome();
+});
+
 // On-screen keyboard: touching a key pops a bubble; a physical keypress lights
 // up its on-screen twin (keyboard handling itself stays in the input hub).
-const keyboard = new OnScreenKeyboard(document.getElementById("keyboard"), {
+const keyboard = new OnScreenKeyboard(keyboardEl, {
   onPress: () => fireAction({ ...input.cursor }, "keyboard"),
 });
-input.onKey((code) => keyboard.flash(code));
+syncKbInset(); // keyboard DOM exists now; the first resize() ran before it
+input.onKey((code) => {
+  keyboard.flash(code);
+  scenes.current?.onKey?.(code); // DOM scenes that react to real keys
+});
+
+// Corner button shows/hides the keyboard. Hidden = display:none, so games
+// reclaim the full screen (offsetHeight and --kb-inset go to 0).
+const kbToggle = document.getElementById("kb-toggle");
+kbToggle.addEventListener("pointerdown", (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  const hidden = keyboardEl.classList.toggle("kb-hidden");
+  kbToggle.classList.toggle("off", hidden);
+  syncKbInset();
+});
 
 // Parent affordance: M toggles the background music.
 input.onMusicToggle(() => {
@@ -53,8 +107,8 @@ input.onMusicToggle(() => {
   audio.toggleMusic();
 });
 
-// Boot straight into the first scene.
-scenes.switch("bubbles");
+// Boot into the game picker.
+document.body.classList.add("home");
 
 // Main loop.
 let last = performance.now();
@@ -68,9 +122,9 @@ function frame(now) {
   ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
   scenes.render(ctx);
 
-  // Soft cursor — always visible, for every device. Outer glow ring makes
-  // it findable against any color a scene uses.
-  if (input.softCursorVisible) {
+  // Soft cursor — for keyboard/gamepad/mouse play. Hidden on the picker
+  // (the opaque menu covers the canvas anyway).
+  if (!document.body.classList.contains("home") && input.softCursorVisible) {
     const { x, y } = input.cursor;
     const pulse = 1 + Math.sin(now / 200) * 0.15;
     ctx.beginPath();
@@ -101,4 +155,4 @@ document.addEventListener("visibilitychange", () => {
 });
 
 // Debug/testing handle — read-only introspection, used by the dev tests.
-window.__kidiosk = { input, scenes, audio };
+window.__kidiosk = { input, scenes, audio, menu };

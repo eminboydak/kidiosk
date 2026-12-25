@@ -31,6 +31,14 @@ export class SceneManager {
     this.current.enter?.();
   }
 
+  /** Leave the current scene without entering another (e.g. back to menu). */
+  clear() {
+    this._pending = null;
+    this.current?.exit?.();
+    this.current = null;
+    this.currentName = null;
+  }
+
   update(dt) {
     this._applyPending();
     this.current?.update(dt);

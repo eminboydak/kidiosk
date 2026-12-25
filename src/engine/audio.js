@@ -77,6 +77,35 @@ export class AudioEngine {
     if (this.ctx && this.ctx.state !== "running") this.ctx.resume();
   }
 
+  /** One clean tone: piano pads, star pings, etc. */
+  tone(freq, { duration = 0.5, volume = 0.25, type = "sine" } = {}) {
+    if (!this.ready) return;
+    const t = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(volume, t + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+    osc.connect(gain).connect(this.master);
+    osc.start(t);
+    osc.stop(t + duration + 0.05);
+  }
+
+  /** Speak a word in Turkish (animal names); silently no-op when unsupported. */
+  say(text) {
+    if (!("speechSynthesis" in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "tr-TR";
+      u.rate = 0.9;
+      u.pitch = 1.25;
+      window.speechSynthesis.speak(u);
+    } catch {}
+  }
+
   get ready() {
     return !!this.ctx && this.ctx.state === "running";
   }
