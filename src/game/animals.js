@@ -4,12 +4,12 @@
 import { drawBackground } from "../engine/bg.js";
 
 const ANIMALS = [
-  { emoji: "🐶", name: "Köpek", freq: 523.25 },
-  { emoji: "🐱", name: "Kedi", freq: 587.33 },
-  { emoji: "🐮", name: "İnek", freq: 659.25 },
-  { emoji: "🐑", name: "Koyun", freq: 783.99 },
-  { emoji: "🦆", name: "Ördek", freq: 880.0 },
-  { emoji: "🐘", name: "Fil", freq: 987.77 },
+  { emoji: "🐶", name: "Köpek", sound: "dog" },
+  { emoji: "🐱", name: "Kedi", sound: "cat" },
+  { emoji: "🐮", name: "İnek", sound: "cow" },
+  { emoji: "🐑", name: "Koyun", sound: "sheep" },
+  { emoji: "🦆", name: "Ördek", sound: "duck" },
+  { emoji: "🐴", name: "At", sound: "horse" },
 ];
 
 export class AnimalsScene {
@@ -67,7 +67,7 @@ export class AnimalsScene {
     void card.offsetWidth; // restart the animation
     card.classList.add("pressed");
     setTimeout(() => card.classList.remove("pressed"), 320);
-    this.audio.tone(ANIMALS[i].freq, { duration: 0.35, volume: 0.2, type: "triangle" });
+    this.audio.animal(ANIMALS[i].sound);
     this.audio.say(ANIMALS[i].name);
   }
 

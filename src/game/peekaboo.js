@@ -3,8 +3,19 @@
 
 import { drawBackground } from "../engine/bg.js";
 
-const FRIENDS = ["🐶", "🐱", "🐮", "🐷", "🐰", "🦁", "🐘", "🐸", "🦆", "🐢", "🐼", "🦒"];
-const NOTES = [523.25, 587.33, 659.25, 783.99, 880.0];
+// Ten friends, each with a real CC0 animal sound.
+const FRIENDS = [
+  { emoji: "🐶", sound: "dog" },
+  { emoji: "🐱", sound: "cat" },
+  { emoji: "🐮", sound: "cow" },
+  { emoji: "🐑", sound: "sheep" },
+  { emoji: "🐐", sound: "goat" },
+  { emoji: "🐷", sound: "pig" },
+  { emoji: "🐸", sound: "frog" },
+  { emoji: "🦆", sound: "duck" },
+  { emoji: "🐔", sound: "rooster" },
+  { emoji: "🐴", sound: "horse" },
+];
 const HIDE_MS = 2300;
 
 export class PeekabooScene {
@@ -54,13 +65,10 @@ export class PeekabooScene {
     const tile = this.tiles[i];
     if (!tile) return;
     clearTimeout(this.timers.get(i));
-    tile.textContent = FRIENDS[(Math.random() * FRIENDS.length) | 0];
+    const friend = FRIENDS[(Math.random() * FRIENDS.length) | 0];
+    tile.textContent = friend.emoji;
     tile.classList.add("revealed");
-    this.audio.tone(NOTES[(Math.random() * NOTES.length) | 0], {
-      duration: 0.45,
-      volume: 0.25,
-      type: "triangle",
-    });
+    this.audio.animal(friend.sound);
     this.timers.set(
       i,
       setTimeout(() => {

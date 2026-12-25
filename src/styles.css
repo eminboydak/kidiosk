@@ -348,16 +348,17 @@ body.home #back {
   display: flex;
   align-items: center;
   justify-content: center;
-  font: 800 clamp(40px, 9vmin, 100px) / 1 "Apple Color Emoji", "Segoe UI Emoji",
-    "Noto Color Emoji", system-ui, sans-serif;
+  font: 800 clamp(34px, 7vmin, 72px) / 1 system-ui, -apple-system, sans-serif;
   color: rgba(255, 255, 255, 0.55);
   background: linear-gradient(135deg, #2a3766, #1b2444);
   overflow: hidden;
 }
 
 .peek-card.revealed {
-  background: rgba(77, 150, 255, 0.38);
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  font-size: clamp(60px, 22vmin, 190px);
   color: #ffffff;
+  background: rgba(77, 150, 255, 0.38);
   animation: tile-pop 260ms ease;
 }
 

@@ -5,6 +5,21 @@
 const PENTA = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25]; // C major pentatonic-ish
 const MIN_GAP_MS = 70; // throttle so rapid taps don't clip
 
+// Real CC0 animal recordings (BigSoundBank). offset/duration pick the vocal
+// part of each file, based on a silence analysis of the source.
+const ANIMAL_SOUNDS = {
+  dog: { url: "./assets/animals/dog.mp3", offset: 0, duration: 1.5 },
+  cat: { url: "./assets/animals/cat.mp3", offset: 0, duration: 0.98 },
+  cow: { url: "./assets/animals/cow.mp3", offset: 0.65, duration: 1.8 },
+  sheep: { url: "./assets/animals/sheep.mp3", offset: 0, duration: 0.92 },
+  goat: { url: "./assets/animals/goat.mp3", offset: 0, duration: 1.15 },
+  pig: { url: "./assets/animals/pig.mp3", offset: 0, duration: 1.05 },
+  duck: { url: "./assets/animals/duck.mp3", offset: 0.3, duration: 2.2 },
+  frog: { url: "./assets/animals/frog.mp3", offset: 2.35, duration: 1.1 },
+  rooster: { url: "./assets/animals/rooster.mp3", offset: 0, duration: 2.2 },
+  horse: { url: "./assets/animals/horse.mp3", offset: 0, duration: 1.6 },
+};
+
 export class AudioEngine {
   constructor() {
     this.ctx = null;
@@ -40,6 +55,7 @@ export class AudioEngine {
     // Real CC0 recordings (BigSoundBank): decoded once, used with synth fallback.
     this._loadSample("engine", "./assets/engine.mp3");
     this._loadSample("horn", "./assets/horn.mp3");
+    for (const [name, cfg] of Object.entries(ANIMAL_SOUNDS)) this._loadSample(name, cfg.url);
   }
 
   /** Decode a sample once; failures stay silent (the synth fallback covers it). */
@@ -63,13 +79,26 @@ export class AudioEngine {
     src.playbackRate.value = rate;
     const gain = this.ctx.createGain();
     gain.gain.setValueAtTime(0.0001, t);
-    gain.gain.exponentialRampToValueAtTime(volume, t + 0.04);
-    gain.gain.setValueAtTime(volume, t + duration * 0.7);
+    gain.gain.exponentialRampToValueAtTime(volume, t + 0.03);
+    gain.gain.setValueAtTime(volume, t + Math.max(0.05, duration - 0.08));
     gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
     src.connect(gain).connect(this.master);
     src.start(t, offset);
     src.stop(t + duration + 0.05);
     return true;
+  }
+
+  /** Real animal sound; falls back to a tone when the sample is not ready. */
+  animal(name) {
+    if (!this.ready) return;
+    const cfg = ANIMAL_SOUNDS[name];
+    if (!cfg) return;
+    const now = performance.now();
+    if (now - (this._lastAnimalAt ?? 0) < 150) return; // no pile-ups while mashing
+    this._lastAnimalAt = now;
+    if (this._playSample(name, { offset: cfg.offset, duration: cfg.duration, volume: 0.5 }))
+      return;
+    this.tone(393, { duration: 0.3, volume: 0.2, type: "triangle" });
   }
 
   /** Re-arm after backgrounding (iOS suspends the context); never creates one. */
