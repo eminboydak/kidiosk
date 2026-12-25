@@ -111,3 +111,57 @@ body.pointer-mode {
 .kb-space {
   width: clamp(120px, 42vw, 420px);
 }
+
+#keyboard.kb-hidden {
+  display: none;
+}
+
+/* Corner toggle for the on-screen keyboard. */
+#kb-toggle {
+  position: fixed;
+  top: calc(12px + env(safe-area-inset-top));
+  right: 14px;
+  width: 54px;
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16px;
+  background: rgba(31, 41, 72, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35);
+  font-size: 26px;
+  line-height: 1;
+  touch-action: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity 120ms ease;
+}
+
+#kb-toggle.off {
+  opacity: 0.5;
+}
+
+/* Niloya in the corner: autoplays muted (autoplay policy), completely
+   untouchable — pointer-events: none sends taps through to the canvas, so
+   the toddler can never pause it, skip it or leave the game. */
+#corner-video {
+  position: fixed;
+  top: calc(78px + env(safe-area-inset-top));
+  right: 14px;
+  width: clamp(150px, 22vw, 260px);
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
+  overflow: hidden;
+  pointer-events: none;
+  background: #000;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+}
+
+#corner-video iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  pointer-events: none;
+}
