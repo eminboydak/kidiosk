@@ -141,27 +141,3 @@ body.pointer-mode {
 #kb-toggle.off {
   opacity: 0.5;
 }
-
-/* Niloya in the corner: autoplays muted (autoplay policy), completely
-   untouchable — pointer-events: none sends taps through to the canvas, so
-   the toddler can never pause it, skip it or leave the game. */
-#corner-video {
-  position: fixed;
-  top: calc(12px + env(safe-area-inset-top));
-  left: 14px;
-  width: clamp(200px, 28vw, 340px);
-  aspect-ratio: 16 / 9;
-  border-radius: 14px;
-  overflow: hidden;
-  pointer-events: none;
-  background: #000;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
-}
-
-#corner-video iframe {
-  width: 100%;
-  height: 100%;
-  border: 0;
-  pointer-events: none;
-}

@@ -73,7 +73,7 @@ npm run dev:tauri   # tauri dev — windowed
 
 Refreshing without closing the app: the page polls the server and reloads by
 itself when the files change (after a quiet moment). To force it, press and
-hold the bottom-left corner for 1.5 s.
+hold the top-left corner for 1.5 s.
 
 ## Build & install the Tauri kiosk
 

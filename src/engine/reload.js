@@ -34,10 +34,10 @@ if (typeof bootVersion === "number") {
 }
 
 // Parent escape hatch — deliberate hold, a toddler tap is far too short.
-// Bottom-left corner: top-left belongs to the corner video.
+// Top-left corner.
 let holdTimer = null;
 window.addEventListener("pointerdown", (e) => {
-  if (e.clientX > 90 || e.clientY < window.innerHeight - 90) return;
+  if (e.clientX > 90 || e.clientY > 90) return;
   holdTimer = setTimeout(() => location.reload(), 1500);
 });
 for (const ev of ["pointerup", "pointercancel"]) {
