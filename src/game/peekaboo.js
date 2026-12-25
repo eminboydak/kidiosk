@@ -15,6 +15,7 @@ const FRIENDS = [
   { emoji: "🦆", sound: "duck" },
   { emoji: "🐔", sound: "rooster" },
   { emoji: "🐴", sound: "horse" },
+  { emoji: "🐘", sound: "elephant" },
 ];
 const HIDE_MS = 2300;
 

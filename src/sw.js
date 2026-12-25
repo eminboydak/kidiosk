@@ -7,7 +7,7 @@
 //
 // Bump CACHE whenever the precache list changes; old caches die on activate.
 
-const CACHE = "kidiosk-v4";
+const CACHE = "kidiosk-v5";
 
 const PRECACHE = [
   "./",
@@ -39,6 +39,7 @@ const PRECACHE = [
   "assets/animals/cow.mp3",
   "assets/animals/dog.mp3",
   "assets/animals/duck.mp3",
+  "assets/animals/elephant.mp3",
   "assets/animals/frog.mp3",
   "assets/animals/goat.mp3",
   "assets/animals/horse.mp3",

@@ -8,31 +8,24 @@
 import { ParticleSystem } from "../engine/particles.js";
 
 const COLORS = ["#ff6b6b", "#ffd93d", "#6bcf7f", "#4d96ff", "#c77dff", "#ff9f43", "#4ecdc4"];
-// Every popped bubble can surprise with a friend or a vehicle. Emoji: no
-// assets to ship, and the iPad renders them beautifully.
-const SURPRISES = [
-  "🐶",
-  "🐱",
-  "🐮",
-  "🐷",
-  "🐰",
-  "🦁",
-  "🐘",
-  "🐸",
-  "🦆",
-  "🐢",
-  "🐼",
-  "🦒",
-  "🚗",
-  "🚙",
-  "🚕",
-  "🚓",
-  "🚌",
-  "🚑",
-  "🚜",
-  "🏎️",
+// Every popped bubble can surprise with a friend or a vehicle. Every animal
+// here has a real CC0 sound; vehicles get engine/horn. Emoji: no assets to
+// ship, and the iPad renders them beautifully.
+const ANIMALS = [
+  { emoji: "🐶", sound: "dog" },
+  { emoji: "🐱", sound: "cat" },
+  { emoji: "🐮", sound: "cow" },
+  { emoji: "🐷", sound: "pig" },
+  { emoji: "🐑", sound: "sheep" },
+  { emoji: "🐐", sound: "goat" },
+  { emoji: "🐸", sound: "frog" },
+  { emoji: "🦆", sound: "duck" },
+  { emoji: "🐔", sound: "rooster" },
+  { emoji: "🐴", sound: "horse" },
+  { emoji: "🐘", sound: "elephant" },
 ];
-const CARS = new Set(["🚗", "🚙", "🚕", "🚓", "🚌", "🚑", "🚜", "🏎️"]);
+const VEHICLES = ["🚗", "🚙", "🚕", "🚓", "🚌", "🚑", "🚜", "🏎️"].map((emoji) => ({ emoji, car: true }));
+const SURPRISES = [...ANIMALS, ...VEHICLES];
 const SURPRISE_CHANCE = 0.18; // ~1 in 5 pops
 const SURPRISE_LIFE = 1.8; // seconds on screen
 const HONK_CHANCE = 0.1; // an occasional horn on any pop
@@ -200,15 +193,15 @@ export class BubbleScene {
     if (Math.random() < HONK_CHANCE) this.audio.honk();
     // Surprise: sometimes the bubble was hiding a friend or a vehicle.
     if (Math.random() < SURPRISE_CHANCE) {
-      const emoji = SURPRISES[(Math.random() * SURPRISES.length) | 0];
-      const isCar = CARS.has(emoji);
+      const pick = SURPRISES[(Math.random() * SURPRISES.length) | 0];
+      const isCar = !!pick.car;
       const el = document.createElement("div");
       el.className = "emoji";
-      el.textContent = emoji;
+      el.textContent = pick.emoji;
       el.style.fontSize = `${Math.min(b.r * 1.7, 180)}px`;
       this.layer.appendChild(el);
       this.surprises.push({
-        emoji,
+        emoji: pick.emoji,
         el,
         x: b.x,
         y: b.y,
@@ -217,6 +210,7 @@ export class BubbleScene {
         born: this.time,
       });
       if (isCar) this.audio.engine();
+      else this.audio.animal(pick.sound);
       if (this.surprises.length > 6) {
         this.surprises.shift().el.remove(); // mash-proof cap
       }

@@ -18,6 +18,7 @@ const ANIMAL_SOUNDS = {
   frog: { url: "./assets/animals/frog.mp3", offset: 2.35, duration: 1.1 },
   rooster: { url: "./assets/animals/rooster.mp3", offset: 0, duration: 2.2 },
   horse: { url: "./assets/animals/horse.mp3", offset: 0, duration: 1.6 },
+  elephant: { url: "./assets/animals/elephant.mp3", offset: 0, duration: 1.05 },
 };
 
 export class AudioEngine {
