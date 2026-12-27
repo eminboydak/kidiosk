@@ -54,10 +54,10 @@ docs/web-pwa.md       # serving, install and offline notes
 ## Run
 
 ```bash
-npm run dev      # or: npm start / node scripts/serve.mjs
+pnpm dev      # or: pnpm start / node scripts/serve.mjs
 ```
 
-No `npm install` needed: there are no dependencies. The server binds every
+No `pnpm install` needed: there are no dependencies. The server binds every
 interface and prints the URLs on start. The `<name>.local` URL is stable across
 IP changes (Bonjour); the printed IPs are the fallback. On the iPad: open the
 URL in Safari → Share → **Add to Home Screen** → it opens fullscreen, no browser

@@ -6,7 +6,7 @@ default for the iPad on the LAN.
 
 ## Serving
 
-`npm run dev` (aliases: `npm run serve`, `npm start`) starts
+`pnpm dev` (aliases: `pnpm serve`, `pnpm start`) starts
 `scripts/serve.mjs`:
 
 - binds `0.0.0.0` on `PORT` (default 4174), so it survives IP changes;

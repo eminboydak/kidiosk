@@ -110,7 +110,7 @@ function lanAddresses() {
 
 server.on("error", (err) => {
   if (err.code === "EADDRINUSE") {
-    console.error(`Port ${port} is busy. Try: PORT=4175 npm run serve`);
+    console.error(`Port ${port} is busy. Try: PORT=4175 pnpm serve`);
     process.exit(1);
   }
   throw err;
