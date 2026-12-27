@@ -1,11 +1,13 @@
 # The web build (PWA)
 
-kidiosk is one static client-side app in `src/`. Everything that runs it is a
-shell: the iPad home screen, a desktop browser, or the Tauri kiosk.
+kidiosk is one static client-side app in `src/` — zero dependencies, no build
+step. Any static server hosts it; the bundled `scripts/serve.mjs` is the
+default for the iPad on the LAN.
 
 ## Serving
 
-`npm run dev` (alias: `npm run serve`) starts `scripts/serve.mjs`:
+`npm run dev` (aliases: `npm run serve`, `npm start`) starts
+`scripts/serve.mjs`:
 
 - binds `0.0.0.0` on `PORT` (default 4174), so it survives IP changes;
 - prints the stable `<name>.local` Bonjour URL plus the current IPs;
@@ -21,16 +23,16 @@ chrome. Set iPad Auto-Lock to Never while the toddler plays.
 
 ## Offline and the secure-context caveat
 
-`sw.js` precaches the app shell and serves network-first with a cache
-fallback (network-first keeps live reload honest; the cache is for when the
-server is gone). Service workers only run in a secure context:
+`sw.js` precaches the app shell (code, icons, sound assets) and serves
+network-first with a cache fallback (network-first keeps live reload honest;
+the cache is for when the server is gone). Service workers only run in a secure
+context:
 
 | Origin                               | Home-screen app | Offline cache |
 | ------------------------------------ | --------------- | ------------- |
 | `http://192.168.x.x:4174` (LAN)      | yes             | no            |
 | `http://localhost:4174`              | yes             | yes           |
 | `https://…` (e.g. `tailscale serve`) | yes             | yes           |
-| Tauri shell                          | n/a (native)    | n/a           |
 
 For the full PWA experience on the iPad, serve over HTTPS (Tailscale serve or
 similar) instead of plain LAN HTTP.

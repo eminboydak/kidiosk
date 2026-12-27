@@ -1,8 +1,8 @@
 // Keyboard source: arrows/WASD move the soft cursor; EVERY other key pops.
 // A toddler mashes letters, numbers, arrows — all of it must answer with a
 // pop. Only modifier chords and M (music toggle) are excluded.
-// In kiosk mode the only "system" keys that ever matter live in the parent
-// layer, never here — a toddler mashing keys must never leave the game.
+// System-level keys live in the parent layer, never here — a toddler mashing
+// keys must never leave the game.
 
 const MOVE_KEYS = {
   ArrowLeft: [-1, 0],
@@ -21,7 +21,7 @@ export class KeyboardSource {
     this._held = new Set();
 
     target.addEventListener("keydown", (e) => {
-      // Kiosk hardening: swallow browser-level shortcuts inside the game.
+      // Swallow browser-level shortcuts inside the game.
       if (e.ctrlKey || e.metaKey || e.altKey) {
         e.preventDefault();
         return;

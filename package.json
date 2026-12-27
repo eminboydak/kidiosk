@@ -6,11 +6,6 @@
   "scripts": {
     "dev": "node scripts/serve.mjs",
     "serve": "node scripts/serve.mjs",
-    "dev:tauri": "tauri dev",
-    "tauri": "tauri",
-    "build": "tauri build"
-  },
-  "devDependencies": {
-    "@tauri-apps/cli": "^2"
+    "start": "node scripts/serve.mjs"
   }
 }
